@@ -11,15 +11,31 @@ A simple workout app with a tough horned beetle named Torque. Pick a goal, show 
 - Workout reminders as a calendar file
 - An AI coach and an AI video check (see below)
 
-## Run it
+## Put it on EdgeOne Makers
 
-There is no build step and nothing to install.
+1. In the [EdgeOne Makers console](https://console.tencentcloud.com/edgeone/makers), import this repo from GitHub. Leave the build command and output folder empty.
+2. Go to **Models > API Key** and make a key.
+3. In the project's environment variables, add `AI_GATEWAY_API_KEY` with that key.
+4. Deploy again so the key takes effect.
+
+The app works without a key. Only the coach and video check need one.
+
+| Variable | Needed? | What it does |
+| --- | --- | --- |
+| `AI_GATEWAY_API_KEY` | For the AI parts | Your Makers Models key |
+| `AI_GATEWAY_BASE_URL` | No | Defaults to `https://ai-gateway.edgeone.link/v1`. Any OpenAI-compatible address works |
+| `AI_GATEWAY_MODEL` | No | Model for the coach |
+| `AI_VISION_MODEL` | No | Model for the video check. It must be able to read images. Defaults to `@makers/kimi-k2.6` |
+
+Never put a key in these files.
+
+## Run it on your computer
 
 ```sh
-python3 -m http.server 8000
+npm install -g @edgeone/makers
+makers login
+makers dev
 ```
-
-Open http://localhost:8000. To host it, upload these files to any static host.
 
 ## Files
 
@@ -29,15 +45,17 @@ Open http://localhost:8000. To host it, upload these files to any static host.
 | `app.js` | Screens, streaks, timers, coach and video check |
 | `plan.js` | Builds the plan. Pure functions that also run in Node |
 | `torque.js` | Draws and animates Torque from joints and keyframes |
+| `cloud-functions/api/coach.js` | Server side of the coach, at `/api/coach` |
+| `cloud-functions/api/form.js` | Server side of the video check, at `/api/form` |
+| `lib/ai.js` | Talks to the AI and slows down spam |
 
-## What needs a backend
+The coach's rules are in both `app.js` (for the Claude version) and `coach.js`. Change them in both.
 
-The app was first built as a Claude artifact. On any other host:
+## Good to know
 
-- **AI coach and video check** show a "can't do that on this site yet" message. To turn them on, replace the `use('sample')` calls in `app.js` with calls to your own server. Keep the API key on the server, never in these files.
-- **Progress** is saved only in the browser you use. Syncing between devices needs a database.
-
-Everything else works as is.
+- **Progress** is saved only in the browser you use. Syncing between devices needs accounts and a database.
+- **Privacy:** coach questions are sent with the person's answers and test scores to the AI model you choose. The video check sends one picture made of nine stills, never the video. This app doesn't save any of it on the server.
+- **Spam:** each visitor gets about 40 coach messages and 10 video checks every 10 minutes. That slows abuse but won't stop a determined person. If you connect a paid AI key, set a spending limit with that company.
 
 ## Safety
 

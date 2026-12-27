@@ -20,7 +20,19 @@ const keep = () => { try { localStorage.setItem(KEY + '-ui', JSON.stringify(ui))
 function save() { st.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} clearTimeout(saveT); saveT = setTimeout(push, 500); keep(); chips(); }
 let busy = false, again = false;
 async function push() { if (!ref) return; if (busy) { again = true; return; } busy = true; try { await ref.set(JSON.parse(JSON.stringify(st))); } catch {} busy = false; if (again) { again = false; push(); } }
-const use = async n => { try { return await self.claude?.use?.(n) ?? null; } catch { return null; } };
+/* Outside Claude, the coach and video check use this site's own server (cloud-functions/api). */
+const post = async (path, body, signal) => {
+  let r; try { r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }); } catch (e) { throw { code: e?.name === 'AbortError' ? 'aborted' : 'offline' }; }
+  const d = await r.json().catch(() => null); if (r.ok && d) return d; throw { code: d?.error || 'not_set' };
+};
+const SITE = {
+  async coach(messages, context, tools, signal) { const steps = []; for (let i = 0; i < 4; i++) { const a = await post('coach', { messages, context: context(), canChange: !!tools, steps }, signal); if (!a.calls?.length) return { text: a.text };
+    steps.push(await Promise.all(a.calls.map(async c => { let result; try { result = JSON.stringify(await tools.find(t => t.name === c.name).execute(c.args)); } catch (e) { result = 'Could not do that: ' + (e?.message || 'error'); } return { ...c, result }; }))); } return { text: 'Done.' }; },
+  limits: async () => ({ images: true }),
+  json: async (_, { images: [blob], move }) => post('form', { move, image: await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); }) }),
+};
+const use = async n => { if (!self.claude) return n === 'sample' ? SITE : null; try { return await self.claude.use?.(n) ?? null; } catch { return null; } };
+const siteError = c => ({ not_set: 'I can’t do that on this site yet. The AI isn’t set up.', bad_key: 'I can’t do that on this site yet. The AI isn’t set up.', no_model: 'I can’t do that on this site yet. The AI isn’t set up.', offline: 'You’re offline. Try again when you have signal.', rate_limited: self.claude ? '' : 'That’s a lot for now. Try again in a few minutes.' })[c];
 (async () => {
   const [db, user] = await Promise.all([use('db'), use('user')]); if (!db || !user) return;
   try {
@@ -329,12 +341,12 @@ async function ask(q) {
     if (!sample) done('er', self.claude ? 'I can’t talk here. Open Overbuilt in the Claude app, signed in.' : 'I can’t talk on this site yet. It needs an AI connection.');
     else {
       let h = ui.chat.filter(m => m.r === 'me' || m.r === 'ai').slice(-11).map(m => ({ role: m.r === 'me' ? 'user' : 'assistant', content: m.t })); while (h[0]?.role !== 'user') h.shift();
-      h = h.reduce((a, m) => { const l = a[a.length - 1]; l?.role === m.role ? l.content += '\n' + m.content : a.push(m); return a; }, []);
+      const raw = h.slice(); h = h.reduce((a, m) => { const l = a[a.length - 1]; l?.role === m.role ? l.content += '\n' + m.content : a.push(m); return a; }, []);
       h[0] = { role: 'user', content: RULES + '\n\nPLAN DATA\n' + context() + '\n\nTHE PERSON SAYS\n' + h[0].content };
       const opt = { signal: me.signal, cache: false, onText: ({ text }) => chatPaint(text) }; if (st.p && st.p.flag !== 'yes') { opt.tools = TOOLS(); delete opt.cache; }
-      const a = await sample(h, opt); done('ai', a.text + (a.truncated ? ' …' : ''));
+      const a = sample.coach ? await sample.coach(raw, context, opt.tools, me.signal) : await sample(h, opt); done('ai', a.text + (a.truncated ? ' …' : ''));
     }
-  } catch (e) { const c = e?.code; if (c === 'aborted' || me.signal.aborted) done('ai', (e?.text || '') + ' (Stopped)'); else done('er', c === 'rate_limited' ? 'You’ve hit your Claude limit for now. Try again later.' : c === 'not_granted' ? 'You didn’t allow this page to use Claude, so Torque can’t answer.' : 'That didn’t go through. Send it again.'); }
+  } catch (e) { const c = e?.code; if (c === 'aborted' || me.signal.aborted) done('ai', (e?.text || '') + ' (Stopped)'); else done('er', siteError(c) ? siteError(c) : c === 'rate_limited' ? 'You’ve hit your Claude limit for now. Try again later.' : c === 'not_granted' ? 'You didn’t allow this page to use Claude, so Torque can’t answer.' : 'That didn’t go through. Send it again.'); }
   asking = null; keep(); if (view() === 'ask') { coach(); $('#chat').lastElementChild?.scrollIntoView({ block: 'nearest' }); }
 }
 
@@ -368,11 +380,11 @@ async function sendForm() {
     if (!sample) err = self.claude ? 'I can’t look at videos here. Open Overbuilt in the Claude app, signed in.' : 'I can’t look at videos on this site yet. It needs an AI connection.';
     else if (!(await sample.limits?.())?.images) err = 'Pictures can’t be sent from this view. Try a browser signed in to Claude.';
     else {
-      const r = await sample.json(`The image holds nine numbered frames, in time order, from a video of someone doing this exercise: ${film.lift}. You are a careful strength coach. Judge only what you can see of the movement: depth, back position, joint paths, balance, range, consistency between frames. Never comment on body shape, size, looks, clothing or identity. Never diagnose. If the frames don't show a person exercising, or the angle hides what matters, set usable to false and say what to film instead in verdict. Be honest: if the form is good, say so and give one refinement. Use very simple words a young child could follow, with no fitness jargon. Reply with JSON only: {"usable":boolean,"verdict":"one plain sentence, under 12 words, naming the main finding","keep":["up to 2 short sentences"],"fix":[{"what":"short name of the issue","cue":"one or two sentences: what you see and what to do on the next set","frame":number}]} with at most 2 fixes, most important first.`, { images: [job.blob], modelTier: 'complex' });
+      const r = await sample.json(`The image holds nine numbered frames, in time order, from a video of someone doing this exercise: ${film.lift}. You are a careful strength coach. Judge only what you can see of the movement: depth, back position, joint paths, balance, range, consistency between frames. Never comment on body shape, size, looks, clothing or identity. Never diagnose. If the frames don't show a person exercising, or the angle hides what matters, set usable to false and say what to film instead in verdict. Be honest: if the form is good, say so and give one refinement. Use very simple words a young child could follow, with no fitness jargon. Reply with JSON only: {"usable":boolean,"verdict":"one plain sentence, under 12 words, naming the main finding","keep":["up to 2 short sentences"],"fix":[{"what":"short name of the issue","cue":"one or two sentences: what you see and what to do on the next set","frame":number}]} with at most 2 fixes, most important first.`, { images: [job.blob], modelTier: 'complex', ...(sample.coach ? { move: job.lift } : {}) });
       if (!r || typeof r.verdict !== 'string') throw 0;
       if (r.usable === false) err = r.verdict; else job.res = { verdict: r.verdict, keep: (Array.isArray(r.keep) ? r.keep : []).slice(0, 2).map(String), fix: (Array.isArray(r.fix) ? r.fix : []).slice(0, 2).map(x => ({ what: String(x?.what || ''), cue: String(x?.cue || ''), frame: +x?.frame || 0 })) };
     }
-  } catch (e) { err = e?.code === 'rate_limited' ? 'You’ve hit your Claude limit for now. Try again later.' : e?.code === 'not_granted' ? 'You didn’t allow this page to use Claude, so it can’t look at your clip.' : 'Torque couldn’t read that one. Send it again, or try a clearer clip.'; }
+  } catch (e) { err = siteError(e?.code) ? siteError(e.code) : e?.code === 'rate_limited' ? 'You’ve hit your Claude limit for now. Try again later.' : e?.code === 'not_granted' ? 'You didn’t allow this page to use Claude, so it can’t look at your clip.' : 'Torque couldn’t read that one. Send it again, or try a clearer clip.'; }
   job.wait = false; if (view() === 'form' && job === film) show(() => form(err));
 }
 
