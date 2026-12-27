@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Overbuilt</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#B9F20D">
+<meta name="description" content="A simple workout app with a tough beetle named Torque who does every move with you.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Overbuilt">
 <meta name="claude:search" content="Overbuilt is a simple workout app in lime green and black with a tough horned beetle named Torque. You pick a goal, show how strong you are in five moves with Torque doing them beside you, then follow a path of short workouts. It has streaks, levels, prizes, monsters to beat, one-minute games, calendar reminders, an AI coach and an AI video check. Also known as a fitness app, home workout plan or habit streak app.">
 <style>
 @font-face{font-family:Anybody;src:url(anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
@@ -40,12 +47,12 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;ba
 .chips{display:flex;gap:16px;align-items:center}.chips a{display:flex;align-items:center;gap:5px;font-weight:800;text-decoration:none;min-height:44px;font-variant-numeric:tabular-nums}
 .fl{width:22px;height:26px;display:block}
 .tabs{display:none}
-@media(max-width:760px){.nav nav{display:none}.tabs{position:fixed;z-index:6;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--black);color:var(--chalk);padding-bottom:env(safe-area-inset-bottom,0);border-top:1px solid #F5F7EC30}
+@media(max-width:760px){.nav nav{display:none}.tabs{position:fixed;z-index:6;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--black);color:var(--chalk);padding-bottom:env(safe-area-inset-bottom,0);border-top:1px solid #F5F7EC30}
 .tabs a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;text-decoration:none;font-size:14px;font-weight:700}.tabs a[aria-current]{color:var(--lime)}.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 body{padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}body.busy{padding-bottom:0}}
 body.busy .tabs,body.busy .nav,body.busy footer{display:none}
 </style>
-<header class="nav lime" id="nav"><a class="mark" href="#home">OVERBUILT</a><nav aria-label="Main"><a href="#home">Today</a><a href="#path">Path</a><a href="#ask">Ask</a><a href="#me">Me</a></nav><div class="chips" id="chips"></div></header>
+<header class="nav lime" id="nav"><a class="mark" href="#home">OVERBUILT</a><nav aria-label="Main"><a href="#home">Today</a><a href="#path">Path</a><a href="#form">Video</a><a href="#ask">Ask</a><a href="#me">Me</a></nav><div class="chips" id="chips"></div></header>
 <main id="land">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(12px,4vw,56px);align-items:center;min-height:min(760px,calc(100svh - 60px));padding-block:16px 40px}
@@ -67,10 +74,10 @@ body.busy .tabs,body.busy .nav,body.busy footer{display:none}
 <section class="black band"><h2>Every week, a new monster.</h2><p style="margin-top:14px">Each round you finish hits it. Finish the week and it’s gone.</p><div class="foes" id="foes"></div></section>
 <section class="lime band duo"><div class="stack"><h2>Keep the fire lit.</h2><p>Work out on your days and your streak grows. Rest days never break it. Miss a day by accident, and a shield saves you.</p><p>Need a break because you’re sick or hurt? Press pause. Your streak waits.</p></div><div id="week0"></div></section>
 <style>.film{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.film svg{display:block;width:100%;height:auto;aspect-ratio:290/392;overflow:hidden;background:#F5F7EC14;border-radius:8px}.film .pk{background:var(--lime);--tg:var(--lime);--tb:var(--black)}</style>
-<section class="black band duo"><div class="film" id="sheet" role="img" aria-label="Nine pictures from a video of a squat"></div><div class="stack"><h2>Am I doing it right?</h2><p>Film yourself. Torque looks at nine pictures from the video and tells you what to fix. The video itself is never uploaded.</p><div><a class="btn" href="#form">Check a video</a></div></div></section>
+<section class="black band duo"><div class="film" id="sheet" role="img" aria-label="Nine pictures from a video of a squat"></div><div class="stack"><h2>Am I doing it right?</h2><p>Film yourself. Torque finds your body, counts every one, checks how low you go, and tells you what to fix. The video never leaves your phone.</p><div><a class="btn" href="#form">Check a video</a></div></div></section>
 <section class="chalk band duo"><div class="stack"><h2>Your phone reminds you.</h2><p>Your workouts go in your own calendar, with an alert before each one.</p></div><svg class="tq" data-m="march" style="max-height:260px" aria-hidden="true"></svg></section>
 <style>.faq{margin-top:24px;max-width:860px}.faq details{border-top:2px solid var(--ln)}.faq summary{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:700;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:28px}.faq [open] summary::after{content:"–"}.faq p{padding-bottom:20px}</style>
-<section class="lime band"><h2>Stay safe.</h2><div class="faq"><details open><summary>When should I stop?</summary><p>Stop if you get chest pain, feel dizzy, or something hurts sharply. If it doesn’t go away fast, get medical help. Tired muscles and heavy breathing are normal.</p></details><details><summary>Who should ask a doctor first?</summary><p>Anyone with a heart, lung or joint problem, anyone who is pregnant, and anyone getting over an injury or surgery.</p></details><details><summary>Is there a diet?</summary><p>No. This is only about moving. For food questions, ask a dietitian. If you’re under 18, you’re still growing, so eating less isn’t part of any goal here.</p></details><details><summary>How does it pick my moves?</summary><p>From your answers and the five moves you show Torque. The stars are our own scale, not a doctor’s test. If a workout feels too easy or too hard, tell him and the next one changes.</p></details></div></section>
+<section class="lime band"><h2>Stay safe.</h2><div class="faq"><details open><summary>When should I stop?</summary><p>Stop if you get chest pain, feel dizzy, or something hurts sharply. If it doesn’t go away fast, get medical help. Tired muscles and heavy breathing are normal.</p></details><details><summary>Who should ask a doctor first?</summary><p>Anyone with a heart, lung or joint problem, anyone who is pregnant, and anyone getting over an injury or surgery.</p></details><details><summary>Is there a diet?</summary><p>No. This is only about moving. For food questions, ask a dietitian. If you’re under 18, you’re still growing, so eating less isn’t part of any goal here.</p></details><details><summary>How does it pick my moves?</summary><p>From your answers and the five moves you show Torque. The stars are our own scale, not a doctor’s test. If a workout feels too easy or too hard, tell him and the next one changes.</p></details><details><summary>Can it be too much for me?</summary><p>There’s a limit on how many rounds you get each week, and one workout a day. Torque asks how your body feels first. If you’re sore, back after a break, or worked out yesterday, he makes it lighter.</p></details></div></section>
 </main>
 <style>
 #app{min-height:calc(100svh - 60px)}#app .band{padding-top:clamp(20px,3vw,44px)}#app .fill{min-height:calc(100svh - 60px)}body.busy #app .fill{min-height:100svh}.narrow{max-width:620px;margin-inline:auto;width:100%}
@@ -100,6 +107,19 @@ dialog{border:0;padding:0;width:min(560px,100%);max-height:88svh;margin:auto aut
 .list a,.list button{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:60px;border-top:2px solid var(--ln);font-weight:700;text-decoration:none;text-align:left}
 .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sw button{min-height:170px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:end;font-weight:700}.kin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin-top:28px}.kin p{text-align:center;font-weight:700}
 .giftb{width:min(56vw,230px);animation:wob .5s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}.hit{animation:hit .4s var(--out)}@keyframes hit{20%{transform:translateX(12px) rotate(4deg)}50%{transform:translateX(-8px)}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles a{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border-radius:16px;box-shadow:inset 0 0 0 2.5px var(--ln);text-decoration:none;transition:transform .12s var(--out)}.tiles a:active{transform:scale(.97)}.tiles svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.tiles b{display:block;line-height:1.15}.tiles small{font-size:15px}@media(max-width:420px){.tiles a{flex-direction:column;align-items:flex-start;gap:8px}}
+.btn svg:not(.fl){width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sm{font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:4px;border-radius:16px;background:#0C0E0917}.seg a{display:grid;place-items:center;min-height:46px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none}.seg a[aria-current]{background:var(--hi);color:var(--on)}@media(max-width:420px){.seg a{font-size:15px}}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center;font-weight:700}.big3 b{display:block;font:900 clamp(44px,13vw,68px)/1 Anybody,Impact,sans-serif}
+.when{list-style:none;margin:0;padding:0;display:grid}.when li{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center;padding:10px 0 18px}.when li:not(:last-child)::after{content:"";position:absolute;left:44px;bottom:-4px;width:5px;height:20px;border-radius:3px;background:var(--fg)}.when svg{width:100%;display:block}.when small{font-size:16px;font-weight:700}.when h3{margin:2px 0 4px}.when p{font-size:17px}.when .past{opacity:.55}.when .here small{background:var(--hi);color:var(--on);border-radius:8px;padding:3px 9px}
+.nums{display:grid}.nums>div{display:grid;grid-template-columns:1.1fr 1fr 1.2fr 1.2fr;gap:8px;align-items:baseline;padding:12px 0;border-top:2px solid var(--ln);font:800 21px/1.1 Anybody,Impact,sans-serif;font-variant-numeric:tabular-nums}.nums .h{border:0;padding-bottom:4px}.nums .h,.nums b{font:700 16px/1.2 "Instrument Sans",sans-serif}.nums span:last-child{color:var(--lime)}
+.load{display:grid;gap:10px}.load>div{display:grid;grid-template-columns:66px minmax(0,1fr) 50px;gap:12px;align-items:center;font-weight:700}.load i{height:28px;border-radius:7px;background:var(--hi)}.load b{text-align:right}
+.reps{display:flex;gap:6px;height:150px}.reps span{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;font-weight:700;font-size:14px}.reps i{width:100%;max-width:40px;border-radius:6px;background:var(--hi)}
+.grow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:center}.grow .cols{display:flex;align-items:end;justify-content:center;gap:4px;height:90px;margin:8px 0}.grow .cols i{width:12px;border-radius:4px;background:var(--hi)}.grow .up{margin:0}
+.ok1{display:flex;gap:10px;align-items:center;padding:7px 0}.ok1 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.tips{margin:0;padding-left:22px;display:grid;gap:4px}.drop svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.it2{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:2px solid var(--ln)}.it2 span:last-child{text-align:right}
+.okay{font-weight:700;background:#0C0E0917;padding:12px 16px;border-radius:12px}.tick{display:flex;gap:12px;align-items:center;font-weight:700;min-height:44px}.tick input{width:26px;height:26px;accent-color:#0C0E09}.how summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;border-top:2px solid var(--ln);font-weight:700;cursor:pointer;list-style:none}.how summary::-webkit-details-marker{display:none}.how p{padding-bottom:16px}
+.opts.by2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opts.by2 button{text-align:center;justify-content:center;align-content:center}
+.tag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:8px;background:var(--lime);color:var(--black);font-weight:700;font-size:15px}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center;font-size:16px}footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer nav a{min-height:44px;display:flex;align-items:center}
 </style>
 <main id="app" hidden></main>
@@ -107,8 +127,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <nav class="tabs" id="tabs" aria-label="Main">
 <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</a>
 <a href="#path"><svg viewBox="0 0 24 24"><path d="M6 20c0-5 12-4 12-9S6 9 6 4"/><circle cx="6" cy="20" r="1.5"/><circle cx="6" cy="4" r="1.5"/></svg>Path</a>
+<a href="#form"><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 11l6-4v10l-6-4z"/></svg>Video</a>
 <a href="#ask"><svg viewBox="0 0 24 24"><path d="M4 4h16v12h-9l-5 4v-4H4z"/></svg>Ask</a>
 <a href="#me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Me</a></nav>
 <dialog id="dlg" class="chalk" aria-labelledby="dh"></dialog><canvas id="fx" aria-hidden="true"></canvas><div class="vh" id="live" aria-live="polite"></div>
-<script src="plan.js"></script><script src="torque.js"></script><script src="app.js"></script>
+<script src="plan.js"></script><script src="torque.js"></script><script src="track.js"></script><script src="app.js"></script>
 </body></html>

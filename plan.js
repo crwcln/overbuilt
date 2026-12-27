@@ -10,6 +10,13 @@
   };
   const EQUIP = { bar: 'A pull-up bar', db: 'Dumbbells', gym: 'A gym' };
   const AVOID = { k: 'Knees', s: 'Shoulders', w: 'Wrists', b: 'Back' };
+  // Parts a person can ask to work more. pats: which kinds of moves. ids: only these moves, when the kind is too broad.
+  const ARM = ['closepush', 'bagcurl', 'dbcurl', 'skull', 'pressdown'], SHO = ['pike', 'dbpress', 'ohp', 'lateral'];
+  const FOCUS = {
+    arms: { name: 'Arms', on: 'arms', pats: ['arms'], ids: ARM, up: 1 }, abs: { name: 'Abs', on: 'abs', pats: ['core'] }, legs: { name: 'Legs', on: 'legs', pats: ['calf', 'squat', 'hinge'], low: 1 },
+    bottom: { name: 'Bottom', on: 'bottom', pats: ['hinge'], low: 1 }, chest: { name: 'Chest', on: 'chest', pats: ['push'], not: SHO, up: 1 }, back: { name: 'Back', on: 'back', pats: ['pull'], up: 1 }, shoulders: { name: 'Shoulders', on: 'shoulders', pats: ['arms', 'push'], ids: SHO, up: 1 },
+  };
+  const works = (k, id) => { const f = FOCUS[k], x = BY[id]; return f.pats.includes(x.pat) && (!f.ids || f.ids.includes(id)) && !f.not?.includes(id); };
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   // id | name | pattern | equipment | easiest level | hardest level | joints it loads | unit (r reps, e reps each side, t seconds, u seconds each side) | cue
@@ -71,7 +78,7 @@ suitcase|Walk with one dumbbell|carry|db|1|5||u|Hold it on one side. Don’t lea
 farmer|Walk with heavy weights|carry|gym|1|5||t|Heavy in both hands. Stand tall.
 closepush|Push-up, hands close|arms|none|3|5|ws|r|Hands under your chest. Elbows touch your sides.
 bagcurl|Backpack curl|arms|none|1|5||r|Hold the top handle. Lift with your arms only.
-calf|Tiptoes on one foot|arms|none|1|5||e|Up high, then all the way down.
+calf|Tiptoes on one foot|calf|none|1|5||e|Up high, then all the way down.
 dbcurl|Dumbbell curl|arms|db|1|5||r|Elbows stay by your sides.
 lateral|Lift dumbbells to the side|arms|db|1|5|s|r|Lift to your shoulders and stop.
 skull|Lie down, bend your elbows|arms|db|2|5||r|Lie down. Only your hands and forearms move.
@@ -101,7 +108,7 @@ burpee|Down, back, up, jump|engine|none|5|5|kws|t|Slow is fine. Keep going.
   function levels(p, sc, adj) {
     const a = adj || 0, f = n => clamp(Math.round(n + a), 1, 5);
     const pull = sc.pull || Math.min(sc.push, { new: 2, some: 4, years: 5 }[p.exp] || 2); // no fair pulling test without a bar
-    return { push: f(sc.push), pull: f(pull), squat: f(sc.legs), hinge: f(sc.legs), core: f(sc.core), engine: f(sc.engine), arms: f(sc.push), carry: f(sc.core) };
+    return { push: f(sc.push), pull: f(pull), squat: f(sc.legs), hinge: f(sc.legs), calf: f(sc.legs), core: f(sc.core), engine: f(sc.engine), arms: f(sc.push), carry: f(sc.core) };
   }
 
   const FULL = [['Full body A', ['squat', 'push', 'pull', 'core', 'hinge', '+']], ['Full body B', ['hinge', 'pull', 'push', 'core', 'squat', '+']], ['Full body C', ['push', 'squat', 'pull', 'hinge', 'core', '+']]];
@@ -132,7 +139,8 @@ burpee|Down, back, up, jump|engine|none|5|5|kws|t|Slow is fine. Keep going.
   const WARM = 4;
   const minutes = s => Math.round(WARM + s.items.reduce((t, i) => t + i.sets * (setSecs(i) + i.rest), 0) / 60 + s.finish);
 
-  function build(p, lv, swaps) {
+  const build = (p, lv, swaps) => aim(safe(draft(p, lv, swaps), p), p, lv, swaps || {});
+  function draft(p, lv, swaps) {
     swaps = swaps || {};
     const days = [...p.days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)), week = new Map(), g = GOALS[p.goal];
     const extra = { buff: 'arms', sleeper: 'carry', stronger: 'carry' }[p.goal] || 'arms';
@@ -167,6 +175,37 @@ burpee|Down, back, up, jump|engine|none|5|5|kws|t|Slow is fine. Keep going.
       s.name = TITLE[s.name] || s.name; return s;
     });
   }
+  /* Limits, so no plan asks for too much. These are Overbuilt's own careful numbers, not a medical rule.
+     Rounds per week for each body area, and rounds in one workout. */
+  function limit(p) { const careful = p.age === 'u18' || p.age === '60'; const w = { new: 9, some: 12, years: 16 }[p.exp] || 9, d = { new: 14, some: 19, years: 23 }[p.exp] || 14; return { week: careful ? Math.min(w, 10) : w, day: careful ? Math.min(d, 15) : d }; }
+  function safe(plan, p) {
+    const L = limit(p), total = s => s.items.reduce((a, i) => a + i.sets, 0), area = a => plan.reduce((t, s) => t + s.items.reduce((x, i) => x + (i.pat === a ? i.sets : 0), 0), 0);
+    const trim = (items, from) => { const i = [...items].sort((a, b) => !!a.focus - !!b.focus || b.sets - a.sets || (a.main ? 1 : -1))[0]; if (!i) return false; if (i.sets > 2) { i.sets--; return true; } const s = from || plan.find(q => q.items.includes(i)); if (s.items.length > 3) { s.items.splice(s.items.lastIndexOf([...items].reverse().find(q => !q.focus) || items[items.length - 1]), 1); return true; } if (i.sets > 1) { i.sets--; return true; } return false; };
+    for (const a of ['push', 'pull', 'squat', 'hinge', 'core', 'arms', 'carry', 'calf']) for (let g = 40; area(a) > L.week && g--;) if (!trim(plan.flatMap(s => s.items.filter(i => i.pat === a)))) break;
+    for (const s of plan) for (let g = 40; total(s) > L.day && g--;) if (!trim(s.items, s)) break;
+    return plan;
+  }
+  /* Extra work for the parts they picked. It is paid for with shorter rests first, then rounds from other moves, so
+     workouts don't get longer and no limit above is broken. Every other area keeps at least two thirds of its rounds. */
+  function aim(plan, p, lv, swaps) {
+    const F = (p.focus || []).filter(k => Object.hasOwn(FOCUS, k)).slice(0, 3); if (!F.length) return plan;
+    const L = limit(p), most = { new: 3, some: 4, years: 5 }[p.exp] || 3, brief = p.goal === 'stronger' || p.goal === 'sleeper' ? 90 : 60, mine = i => F.some(k => works(k, i.ex)), total = s => s.items.reduce((a, i) => a + i.sets, 0), area = a => plan.reduce((t, s) => t + s.items.reduce((x, i) => x + (i.pat === a ? i.sets : 0), 0), 0), rounds = k => partRounds(plan)[k];
+    const first = Object.fromEntries(['push', 'pull', 'squat', 'hinge', 'core', 'carry'].map(a => [a, Math.ceil(area(a) * .67)])), want = Object.fromEntries(F.map(k => [k, Math.max(rounds(k) + 3, Math.ceil(rounds(k) * 1.5))]));
+    const fit = (s, k) => { const names = new Set(s.items.map(i => i.ex)), used = new Map(); plan.forEach(q => q.items.forEach(i => used.set(i.ex, (used.get(i.ex) || 0) + 1)));
+      const fits = x => x && works(k, x.id) && !names.has(x.id) && x.lo <= lv[x.pat] && options(x.pat, p).includes(x), taken = new Set(s.items.map(i => i.slot)), slot = [s.n + '-90', s.n + '-91'].find(q => !taken.has(q)); if (!slot) return null;
+      const sw = BY[swaps[slot]], x = fits(sw) ? sw : FOCUS[k].pats.flatMap(a => options(a, p)).filter(fits).map(x => ({ x, s: -(used.get(x.id) || 0) * 3 + (x.eq === 'none' ? 0 : 2) - Math.max(0, lv[x.pat] - x.hi) - (area(x.pat) + 2 > L.week ? 50 : 0) })).sort((a, b) => b.s - a.s)[0]?.x;
+      return x && { slot, ex: x.id, pat: x.pat, main: false, focus: k, ...dose(x, p.goal, p, false), sets: 2 }; };
+    const pay = (s, late) => { const slow = !late && [...s.items].sort((a, b) => b.rest - a.rest)[0]; if (slow && slow.rest > brief) { slow.rest = Math.max(brief, slow.rest - 15); return true; }
+      const give = s.items.filter(i => !mine(i) && area(i.pat) > (first[i.pat] || 0) && (i.sets > 2 || !i.main)).sort((a, b) => b.sets - a.sets || a.main - b.main), g = give.find(i => i.sets > 2); if (g) { g.sets--; return true; }
+      const out = give.reverse().find(i => area(i.pat) - i.sets >= (first[i.pat] || 0)); if (out && s.items.length > 3) { s.items.splice(s.items.indexOf(out), 1); return true; } if (give.length) { const q = give.find(i => i.sets > 1); if (q) { q.sets--; return true; } } if (s.finish > 5) { s.finish--; return true; } return false; };
+    const add = (s, k) => { const was = JSON.stringify([s.items, s.finish]), time = Math.max(p.mins, minutes(s)), have = s.items.filter(i => works(k, i.ex) && area(i.pat) < L.week).sort((a, b) => a.sets - b.sets)[0], extra = have && have.sets < 3 ? null : fit(s, k);
+      if (extra) s.items.splice(Math.min(3, s.items.length), 0, extra); else if (have && have.sets < most) have.sets++; else return false;
+      let ok = !s.items.some(i => area(i.pat) > L.week); for (let g = 60; ok && (minutes(s) > time || total(s) > L.day);) ok = g-- > 0 && pay(s, minutes(s) <= time); if (!ok) [s.items, s.finish] = JSON.parse(was); return ok; };
+    for (let g = 0; g < 8; g++) for (const k of F) if (rounds(k) < want[k]) { const f = FOCUS[k], here = s => s.items.reduce((a, i) => a + (works(k, i.ex) ? i.sets : 0), 0), days = plan.filter(s => !(s.name === TITLE['Upper body'] && f.low) && !(s.name === TITLE['Lower body'] && f.up)).sort((a, b) => here(a) - here(b)); days.some(s => add(s, k)); }
+    return plan;
+  }
+  // A gentler version for sore days, back-to-back days and coming back after a break.
+  function gentle(s) { const r = { ...s, finish: s.finish ? Math.max(3, Math.round(s.finish / 2)) : 0, items: s.items.slice(0, 5).map(i => ({ ...i, sets: Math.max(1, i.sets - 1), rest: Math.max(i.rest, 60) })) }; r.mins = minutes(r); return r; }
   // Four-week block: settle in, add reps, add a set, ease off and retest.
   const WEEKS = [
     { name: 'Easy start', note: 'Stop each round when you could still do two more.' },
@@ -180,6 +219,8 @@ burpee|Down, back, up, jump|engine|none|5|5|kws|t|Slow is fine. Keep going.
     const r = { ...s, items }; r.mins = minutes(r); return r;
   }
   const target = i => { const u = BY[i.ex].unit; return `${i.lo} to ${i.hi}` + (u === 't' || u === 'u' ? ' seconds' : ' times') + (u === 'e' || u === 'u' ? ' on each side' : ''); };
+  // Rounds a week that work each part.
+  const partRounds = plan => Object.fromEntries(Object.keys(FOCUS).map(k => [k, plan.reduce((t, s) => t + s.items.reduce((a, i) => a + (works(k, i.ex) ? i.sets : 0), 0), 0)]));
   const TITLE = { 'Full body A': 'Whole body 1', 'Full body B': 'Whole body 2', 'Full body C': 'Whole body 3', 'Upper body': 'Arms and back', 'Lower body': 'Legs', 'Engine day': 'Heart and lungs' };
   const alternatives = (item, p, s) => options(item.pat, p).filter(x => x.id !== item.ex && !s.items.some(i => i.ex === x.id));
 
@@ -201,6 +242,6 @@ burpee|Down, back, up, jump|engine|none|5|5|kws|t|Slow is fine. Keep going.
   function gcal(s, time, now) { const a = nextOn(s.day, time, now), b = new Date(+a + (s.mins || minutes(s)) * 6e4);
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Overbuilt: ' + s.name) + '&dates=' + stamp(a) + '/' + stamp(b) + '&recur=' + encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY=' + BYDAY[s.day]) + '&details=' + encodeURIComponent(s.items.map(i => BY[i.ex].name).join(', ')); }
 
-  const api = { GOALS, EQUIP, AVOID, DAYS, BY, X, WEEKS, score, guess, levels, build, inWeek, minutes, target, alternatives, options, ics, gcal, nextOn };
+  const api = { FOCUS, works, partRounds, GOALS, EQUIP, AVOID, DAYS, BY, X, WEEKS, limit, gentle, score, guess, levels, build, inWeek, minutes, target, alternatives, options, ics, gcal, nextOn };
   if (typeof module !== 'undefined') module.exports = api; else root.OB = api;
 })(typeof self !== 'undefined' ? self : this);

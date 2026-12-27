@@ -4,34 +4,46 @@ A simple workout app with a tough horned beetle named Torque. Pick a goal, show 
 
 ## What's in it
 
-- Eight tap-only questions that build a four-week plan
+- A few tap-only questions that build a four-week plan, with extra work for the body parts you pick
 - A strength check where Torque keeps pace and talks you through the last few
+- A page that shows what to expect and when, based on your own numbers
+- A video check that counts your moves and tells you what to fix. It runs on your phone and the video never leaves it
+- Workout limits, a "how does your body feel?" check, and lighter sessions when you need them
 - Streaks where rest days don't count against you, plus shields and a pause for when you're sick or hurt
 - Points, prizes, weekly monsters and one-minute games
+- A picture of today's workout to share
 - Workout reminders as a calendar file
-- An AI coach and an AI video check (see below)
+- An AI coach (needs a key)
+- Accounts, so progress follows you between phones (needs Firebase)
+- Installs on a phone like an app and opens without internet
 
 ## Put it on EdgeOne Makers
 
 1. In the [EdgeOne Makers console](https://console.tencentcloud.com/edgeone/makers), import this repo from GitHub. Leave the build command and output folder empty.
-2. Go to **Models > API Key** and make a key.
-3. In the project's environment variables, add `AI_GATEWAY_API_KEY` with that key.
-4. Deploy again so the key takes effect.
+2. Deploy. Everything except the coach and accounts works now.
 
-The app works without a key. Only the coach and video check need one.
+### Turn on the coach
+
+1. Go to **Models > API Key** and make a key.
+2. In the project's environment variables, add `AI_GATEWAY_API_KEY` with that key.
+3. Deploy again.
 
 | Variable | Needed? | What it does |
 | --- | --- | --- |
-| `AI_GATEWAY_API_KEY` | For the AI parts | Your Makers Models key |
+| `AI_GATEWAY_API_KEY` | For the coach | Your Makers Models key |
 | `AI_GATEWAY_BASE_URL` | No | Defaults to `https://ai-gateway.edgeone.link/v1`. Any OpenAI-compatible address works |
 | `AI_GATEWAY_MODEL` | No | Model for the coach |
-| `AI_VISION_MODEL` | No | Model for the video check. It must be able to read images. Defaults to `@makers/kimi-k2.6` |
 
 Never put a key in these files.
+
+### Turn on accounts
+
+Follow [SECURITY.md](SECURITY.md). It takes about ten minutes. Do every step: the rules in step 3 are what keep people's data private.
 
 ## Run it on your computer
 
 ```sh
+npm install
 npm install -g @edgeone/makers
 makers login
 makers dev
@@ -42,20 +54,24 @@ makers dev
 | File | What it does |
 | --- | --- |
 | `index.html` | Page and styles |
-| `app.js` | Screens, streaks, timers, coach and video check |
-| `plan.js` | Builds the plan. Pure functions that also run in Node |
+| `app.js` | Screens, streaks, timers, coach and share picture |
+| `plan.js` | Builds the plan and keeps it inside the limits. Pure functions that also run in Node |
 | `torque.js` | Draws and animates Torque from joints and keyframes |
-| `cloud-functions/api/coach.js` | Server side of the coach, at `/api/coach` |
-| `cloud-functions/api/form.js` | Server side of the video check, at `/api/form` |
-| `lib/ai.js` | Talks to the AI and slows down spam |
+| `track.js`, `model/` | The video check |
+| `account.js`, `config.js`, `vendor/firebase.js` | Accounts and syncing |
+| `firestore.rules` | Who can read and write what |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installing it and opening it offline |
+| `cloud-functions/api/coach.js`, `lib/ai.js` | Server side of the coach |
+| `edgeone.json` | Security headers |
 
-The coach's rules are in both `app.js` (for the Claude version) and `coach.js`. Change them in both.
+The coach's rules are in both `app.js` (for the Claude version) and `coach.js`. Change them in both. When you change files, change the name in the first line of `sw.js` too, so old saved copies are cleared.
 
 ## Good to know
 
-- **Progress** is saved only in the browser you use. Syncing between devices needs accounts and a database.
-- **Privacy:** coach questions are sent with the person's answers and test scores to the AI model you choose. The video check sends one picture made of nine stills, never the video. This app doesn't save any of it on the server.
-- **Spam:** each visitor gets about 40 coach messages and 10 video checks every 10 minutes. That slows abuse but won't stop a determined person. If you connect a paid AI key, set a spending limit with that company.
+- **Workout limits** are Overbuilt's own careful numbers, not a medical rule. `limit()` in `plan.js` holds them.
+- **What to expect** is a guess from studies of adults, not a promise. The sources are in `app.js`.
+- **Privacy:** coach questions are sent with the person's answers and test scores to the AI model you choose. Videos are never sent.
+- **Spam:** each person gets about 40 coach messages every 10 minutes. The count is kept per running copy of the server, so it slows abuse but won't stop a determined person. Set a spending limit on any paid AI key.
 
 ## Safety
 
@@ -63,4 +79,4 @@ Overbuilt gives general fitness tips, not medical advice. The star ratings are i
 
 ## License
 
-No license has been chosen for the code yet, so all rights are reserved. The fonts, Anybody and Instrument Sans, are under the SIL Open Font License. See `licenses/`.
+No license has been chosen for the code yet, so all rights are reserved. Other people's work in here keeps its own license, in `licenses/`: the fonts Anybody and Instrument Sans (SIL Open Font License), and TensorFlow.js, the MoveNet model and the Firebase SDK (Apache License 2.0).
