@@ -28,10 +28,9 @@
     const { W = 92, A = 42, wear = '', gear = [], mood = 'calm', bar = 0, lift = 0, wing = 0, hop = 0, sq = 0, lean = 0, lid = 0, look = [0, 0], ant = 0 } = o;
     let { hands = [[166 - W, 366], [234 + W, 366]], bends = [1, -1] } = o; if (bar) { const x = W + 34 + lift * 8, y = 236 - lift * 180; hands = [[200 - x, y], [200 + x, y]]; bends = [-1, 1]; }
     const id = 't' + ++uid, X = (s, v) => 200 + s * v, has = g => gear.includes(g), hood = wear === 'hoodie', M = f => f(1) + f(-1);
-    const R = W * 1.2 + 12, shell = M(s => `<g transform="rotate(${n(-s * wing * 46)} ${X(s, 12)} 220)">${ink(`M200 206C${n(X(s, R * .86))} 200 ${n(X(s, R * 1.05))} 262 ${n(X(s, R))} 322L${n(X(s, R * 1.04))} 342L${n(X(s, R * .9))} 348C${n(X(s, R * .78))} 392 ${X(s, 40)} 420 200 424Z`)}${line(`M${n(X(s, R * .72))} 238C${n(X(s, R * .9))} 262 ${n(X(s, R * .9))} 296 ${n(X(s, R * .84))} 322`, 4.5)}</g>`);
-    const legs = M(s => seg([X(s, W * .4), 398], 19 + A * .16, [X(s, W * .5), 432], 14 + A * .1) + boot(X(s, W * .5), 441, s));
-    const mid = M(s => seg([X(s, W * .74), 338], 9, [X(s, W * 1.12 + 14), 356], 6.5) + seg([X(s, W * 1.12 + 14), 356], 7.5, [X(s, W * .84), 392], 4));
-    const torso = `M${n(200 - W)} 264C${n(200 - W)} 226 ${n(200 - W * .5)} 216 200 216S${n(200 + W)} 226 ${n(200 + W)} 264C${n(200 + W)} 322 ${n(200 + W * .8)} 378 ${n(200 + W * .46)} 408Q200 426 ${n(200 - W * .46)} 408C${n(200 - W * .8)} 378 ${n(200 - W)} 322 ${n(200 - W)} 264Z`;
+    const R = W * 1.2 + 12, shell = M(s => `<g transform="rotate(${n(-s * wing * 46)} ${X(s, 12)} 220)">${ink(`M200 206C${n(X(s, R * .86))} 200 ${n(X(s, R * 1.05))} 262 ${n(X(s, R))} 322L${n(X(s, R * 1.04))} 342L${n(X(s, R * .9))} 348C${n(X(s, R * .74))} 378 ${X(s, 40)} 392 200 394Z`)}${wing < .05 ? '' : line(`M${n(X(s, R * .72))} 238C${n(X(s, R * .9))} 262 ${n(X(s, R * .9))} 296 ${n(X(s, R * .84))} 322`, 4.5)}</g>`);
+    const legs = M(s => seg([X(s, W * .4), 380], 20 + A * .14, [X(s, W * .5 - 4), 430], 15) + boot(X(s, W * .5), 441, s));
+    const torso = `M${n(200 - W)} 264C${n(200 - W)} 226 ${n(200 - W * .5)} 216 200 216S${n(200 + W)} 226 ${n(200 + W)} 264C${n(200 + W)} 322 ${n(200 + W * .8)} 378 ${n(200 + W * .46)} 400Q200 416 ${n(200 - W * .46)} 400C${n(200 - W * .8)} 378 ${n(200 - W)} 322 ${n(200 - W)} 264Z`;
     const pec = M(s => hole(`M${X(s, 4)} 246H${n(X(s, W * .58))}Q${n(X(s, W * .74))} 248 ${n(X(s, W * .72))} 266L${n(X(s, W * .56))} 292Q${n(X(s, W * .3))} 304 ${X(s, 4)} 296Z`) + (wear === 'tank' ? '' : [0, 1, 2].map(i => { const a = W * (.5 - i * .055), b = W * (.45 - i * .055), y = 306 + i * 28; return hole(`M${X(s, 4)} ${y + 2}L${n(X(s, a))} ${y - 3}Q${n(X(s, a + 7))} ${y + 6} ${n(X(s, b + 3))} ${y + 17}Q${n(X(s, b * .5))} ${y + 23} ${X(s, 4)} ${y + 21}Z`); }).join('')));
     const cloth = hood ? line(`M${n(200 - W * .52)} 396L${n(200 - W * .36)} 352H${n(200 + W * .36)}L${n(200 + W * .52)} 396M180 262V306M220 262V296`)
       : wear === 'tank' ? M(s => hole(`M${X(s, 4)} 246H${n(X(s, W * .34))}Q${n(X(s, W * .3))} 284 ${X(s, 4)} 292Z`)) + line(`M${n(200 - W * .62)} 228Q${n(200 - W * .5)} 290 ${n(200 - W * .97)} 300M${n(200 + W * .62)} 228Q${n(200 + W * .5)} 290 ${n(200 + W * .97)} 300`) : pec;
@@ -49,10 +48,9 @@
     const cape = has('cape') ? p(`M${n(200 - W)} 236L${n(150 - W + Math.sin(ant) * 5)} 440L${n(186 - W)} 426L200 440L${n(214 + W)} 426L${n(250 + W + Math.sin(ant) * 5)} 440L${n(200 + W)} 236Z`, C.r) : '';
     const face = an + horn + ink(skull) + line('M150 134Q142 142 139 152M151 150L160 196', 5) + (has('band') ? p('M137 152Q200 124 263 152L267 168Q200 140 133 168Z', C.w) + ln('M135 160Q200 132 265 160', C.r, 5) : '') + eye(-1) + eye(1) + mouth
       + (has('crown') ? p('M150 124L140 82L164 100L176 72L188 98L210 86L204 116Q176 112 150 124Z', C.g, GO) : '') + (has('shades') && !shut ? p('M130 160L196 172L192 194Q184 208 162 206Q138 203 134 186ZM204 172L270 160L266 186Q262 203 238 206Q216 208 208 194Z', C.w) + p('M137 167L190 177L186 192Q179 201 163 199Q143 196 140 183ZM210 177L263 167L260 183Q257 196 237 199Q221 201 214 192Z', C.k) + ln('M192 178H208', C.w, 6) : '');
-    return el(200, 462, (W + 36) * (1 - hop / 160), 7, C.k, 'opacity=".18"')
-      + `<g transform="translate(0 ${n(-hop)}) rotate(${n(lean)} 200 456) translate(200 456) scale(${n((1 + sq * .1) * 100) / 100} ${n((1 - sq * .12) * 100) / 100}) translate(-200 -456)">`
-      + cape + shell + mid + legs + ink(torso) + cloth + belt + (bar && lift > .5 ? barb : '') + hoodie + face + towel
-      + (has('medal') ? ln('M160 246L200 304L240 246', C.r, 8) + el(200, 314, 21, 21, C.g, GO) + p('M200 301L204 310L213 311L206 317L208 326L200 321L192 326L194 317L187 311L196 310Z', C.k) : '') + (bar && lift <= .5 ? barb : '') + arm + '</g>';
+    return `<g transform="translate(0 ${n(-hop)}) rotate(${n(lean)} 200 456) translate(200 456) scale(${n((1 + sq * .1) * 100) / 100} ${n((1 - sq * .12) * 100) / 100}) translate(-200 -456)">`
+      + cape + shell + legs + ink(torso) + cloth + belt + (bar && lift > .5 ? barb : '') + hoodie + face + towel
+      + (has('medal') ? ln('M160 246L200 304L240 246', C.r, 8) + el(200, 314, 21, 21, C.g, GO) + p('M200 301L204 310L213 311L206 317L208 326L200 321L192 326L194 317L187 311L196 310Z', C.k) : '') + (bar && lift <= .5 ? barb : '') + arm + '</g>' + el(200, 461, W + 40, 7, C.k, 'opacity=".18"');
   }
 
   /* Side view, facing right. World units, floor at y = 280. */
@@ -85,8 +83,7 @@
       + (wear === 'bib' ? p('M-32 -108Q4 -90 42 -106L46 -48L26 -46L20 -86Q-8 -84 -36 -94Z', C.w, GO) + ln('M27 -56L44 -58', C.r, 5) : '') + (has('crown') ? p('M-34 -158L-46 -194L-26 -184L-16 -208L-6 -186L10 -196L6 -170Q-14 -172 -34 -158Z', C.g, GO) : '') + (has('medal') ? ln('M16 -98L34 -64', C.r, 6) + el(36, -56, 12, 12, C.g, GO) : '') + '</g>';
     const back = { chair: box(66, 122, 11, 158) + box(66, 196, 66, 13) + box(121, 209, 11, 71), bar: box(150, q.barY - 4, 112, 9), step: box(228, 247, 104, 33), block: box(20, 238, 72, 42), counter: box(hn[0] - 26, hn[1] + 11, 130, 15) + box(hn[0], hn[1] + 26, 104, FL - hn[1] - 26), wall: box(320, -40, 26, 320) }[q.set] || '';
     const near = q.prop === 'bells' ? bell(...H) : q.prop === 'bell' ? bell(H[0] + 4, H[1]) : q.prop === 'bag' ? bag(H[0] + 6, H[1] + 6) : q.prop === 'towel' ? ln(`M${P(H[0] - 28, H[1] - 4)}Q${P(H[0], H[1] + 8)} ${P(H[0] + 34, H[1] - 4)}`, C.w, 13) : '';
-    return el((h[0] + f[0] + (Math.abs(a) > 50 ? S[0] : f[0])) / 3 + 4, FL + 1, Math.abs(a) > 50 ? 128 : 58, 6, C.k, `opacity="${Math.max(h[1], f[1]) < 215 ? .08 : .18}"`)
-      + back + arm(h2, 1) + leg(f2, 1, q.knee2) + torso + leg(f, 0) + near + arm(hn, 0);
+    return back + arm(h2, 1) + leg(f2, 1, q.knee2) + torso + leg(f, 0) + near + arm(hn, 0) + el((h[0] + f[0] + (Math.abs(a) > 50 ? S[0] : f[0])) / 3 + 4, FL + 1, Math.abs(a) > 50 ? 128 : 58, 6, C.k, `opacity="${Math.max(h[1], f[1]) < 215 ? .08 : .18}"`);
   }
 
   /* Exercise keyframes. t = seconds for one full repeat, k = poses in order, h = how long each pose is held (share). */
@@ -128,8 +125,12 @@
   };
   const EX = { wallpush: 'wall', incpush: 'incline', kneepush: 'kneepush', pushup: 'pushup', slowpush: 'pushup', feetpush: 'feetup', archer: 'pushup', pike: 'pike', closepush: 'pushup', floorpress: 'floor', bench: 'floor', skull: 'floor', dbpress: 'press', ohp: 'press', chestmach: 'out', pallof: 'out', pressdown: 'curl', bagrow: 'row', bbrow: 'row', dbrow: 'rowbell', dbbent: 'rowbell', cablerow: 'out', pulldown: 'press', yraise: 'raise', wpull: 'raise', hang: 'hang', towelhang: 'hang', negpull: 'pull', chin: 'pull', pullup: 'pull', kneeraise: 'knees', chairsquat: 'chair', gobbox: 'chairbell', stepup: 'step', squat: 'squat', legpress: 'squat', backsquat: 'squat', goblet: 'goblet', split: 'split', pistol: 'chair', dbsplit: 'splitbell', bulg: 'bulg', bridge: 'bridge', dbthrust: 'bridge', sbridge: 'bridge1', slide: 'slide', legcurl: 'slide', bagrdl: 'hinge', dbrdl: 'hingebell', deadlift: 'hingebell', deadbug: 'bug', plank: 'plank', sideplank: 'sideplank', hollow: 'hollow', bagcarry: 'carry', suitcase: 'carrybell', farmer: 'carrybell', towelwring: 'towel', bagcurl: 'curlbag', dbcurl: 'curl', lateral: 'lateral', calf: 'calf', march: 'march', box: 'box', climber: 'climber', skater: 'skate', thrust: 'thrust', burpee: 'burpee' };
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, mix = (a, b, k) => a + (b - a) * k;
+  const UP = new Set(['bridge', 'bridge1', 'row', 'rowbell', 'raise', 'pull', 'knees', 'press', 'curl', 'curlbag', 'lateral', 'out', 'calf']), EVEN = new Set(['plank', 'sideplank', 'hollow', 'hang', 'stand', 'towel', 'one', 'bug', 'reach']);
+  const slow = k => k * k * (3 - 2 * k), drive = k => 1 - (1 - k ** 1.35) ** 3, unit = v => Math.min(1, Math.max(0, v));
   function at(name, phase) { // phase 0..1 round the whole loop
-    const m = MOVES[name] || MOVES.stand, N = m.k.length, f = ((phase % 1) + 1) % 1 * N, i = Math.floor(f), A = m.k[i], B = m.k[(i + 1) % N], k = ease(Math.min(1, Math.max(0, (f - i - .06) / .88))), o = { ...A };
+    const m = MOVES[name] || MOVES.stand, N = m.k.length, u = ((phase % 1) + 1) % 1, lift = N === 2 && m.t >= 1.8 && !EVEN.has(name), up = UP.has(name), cutAt = up ? .4 : .6; let i, k;
+    if (lift) { i = u < cutAt ? 0 : 1; const q = i ? (u - cutAt) / (1 - cutAt) : u / cutAt; k = (i === 0) === up ? drive(unit(q / .84)) : slow(unit(q / .9)); } else { const f = u * N; i = Math.floor(f); k = ease(unit((f - i - .06) / .88)); }
+    const A = m.k[i], B = m.k[(i + 1) % N], o = { ...A };
     const fill = (q, key) => q[key] || (key === 'foot2' ? [q.foot[0] - 12, q.foot[1]] : key === 'hand2' ? [q.hand[0] + 9, q.hand[1] - 3] : null);
     for (const key of ['hip', 'hand', 'foot', 'foot2', 'hand2']) if (A[key] || B[key]) { const a = fill(A, key), b = fill(B, key); o[key] = [mix(a[0], b[0], k), mix(a[1], b[1], k)]; }
     for (const key of ['a', 'fa', 'fa2']) if (A[key] !== undefined || B[key] !== undefined) o[key] = mix(A[key] ?? (key === 'fa2' ? A.fa : 0) ?? 0, B[key] ?? (key === 'fa2' ? B.fa : 0) ?? 0, k);

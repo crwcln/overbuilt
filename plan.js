@@ -2,11 +2,11 @@
 (function (root) {
   // Each build: how the word is set, how the beetle looks, and how the sets are written.
   const GOALS = {
-    cut:      { name: 'Lean',          line: 'Strong and fit, always moving.',     wdth: 62,  wght: 800, body: 84,  arm: 30, wear: '',       main: [3, 8, 12, 60],  acc: [2, 12, 15, 45], finish: 8,  why: 'Short breaks and a fast finish.' },
-    buff:     { name: 'Big',           line: 'More muscle you can see.',           wdth: 150, wght: 900, body: 114, arm: 52, wear: 'tank',   main: [4, 6, 10, 120], acc: [3, 10, 15, 75], finish: 0,  why: 'Lots of rounds, with extra arm moves.' },
-    sleeper:  { name: 'Secretly strong', line: 'Looks normal. Lifts like a truck.', wdth: 100, wght: 560, body: 94,  arm: 38, wear: 'hoodie', main: [4, 4, 6, 150],  acc: [3, 6, 8, 90],   finish: 0,  why: 'A few hard ones, a strong grip and long breaks.' },
-    stronger: { name: 'Strong',        line: 'Pick up heavy things.',              wdth: 124, wght: 900, body: 104, arm: 47, wear: 'belt',   main: [5, 3, 5, 180],  acc: [3, 6, 8, 120],  finish: 0,  why: 'Very hard moves, very long breaks.' },
-    engine:   { name: 'Never tired',   line: 'Keep going when others stop.',       wdth: 84,  wght: 750, body: 88,  arm: 33, wear: 'bib',    main: [3, 10, 12, 45], acc: [2, 12, 15, 30], finish: 12, why: 'Tiny breaks and lots of moving.' },
+    cut:      { name: 'Lean',          line: 'Strong and fit, always moving.',     wdth: 62,  wght: 900, body: 84,  arm: 30, wear: '',       main: [3, 8, 12, 60],  acc: [2, 12, 15, 45], finish: 8,  why: 'Short breaks and a fast finish.' },
+    buff:     { name: 'Big',           line: 'More muscle you can see.',           wdth: 125, wght: 900, body: 114, arm: 52, wear: 'tank',   main: [4, 6, 10, 120], acc: [3, 10, 15, 75], finish: 0,  why: 'Lots of rounds, with extra arm moves.' },
+    sleeper:  { name: 'Secretly strong', line: 'Looks normal. Lifts like a truck.', wdth: 92, wght: 900, body: 94,  arm: 38, wear: 'hoodie', main: [4, 4, 6, 150],  acc: [3, 6, 8, 90],   finish: 0,  why: 'A few hard ones, a strong grip and long breaks.' },
+    stronger: { name: 'Strong',        line: 'Pick up heavy things.',              wdth: 108, wght: 900, body: 104, arm: 47, wear: 'belt',   main: [5, 3, 5, 180],  acc: [3, 6, 8, 120],  finish: 0,  why: 'Very hard moves, very long breaks.' },
+    engine:   { name: 'Never tired',   line: 'Keep going when others stop.',       wdth: 74,  wght: 900, body: 88,  arm: 33, wear: 'bib',    main: [3, 10, 12, 45], acc: [2, 12, 15, 30], finish: 12, why: 'Tiny breaks and lots of moving.' },
   };
   const EQUIP = { bar: 'A pull-up bar', db: 'Dumbbells', gym: 'A gym' };
   const AVOID = { k: 'Knees', s: 'Shoulders', w: 'Wrists', b: 'Back' };

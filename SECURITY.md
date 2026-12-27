@@ -8,7 +8,7 @@
    - **User actions**: keep **Email enumeration protection** on.
    - **Password policy**: require at least 10 characters.
 3. **Firestore Database**: create it in **production mode**. Open the **Rules** tab, replace everything with `firestore.rules` from this repo, and press **Publish**. Without this step, saving won't work. Never use "test mode": it lets anyone read everything.
-4. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), open the browser key. Under **Website restrictions**, add your domain. Under **API restrictions**, allow only Identity Toolkit, Token Service and Cloud Firestore.
+4. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), open the browser key. Under **Application restrictions > Websites**, add `https://your-site.com/*` and `https://your-project-id.firebaseapp.com/*`. The second one keeps the email links working. Under **API restrictions**, allow only Identity Toolkit, Token Service and Cloud Firestore.
 5. Commit `config.js` and deploy.
 6. Check it: make two accounts in two browsers. In the Rules tab, use the **Rules Playground** to try reading `/users/someone-else` while signed in. It must say denied.
 
