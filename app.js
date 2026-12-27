@@ -575,7 +575,14 @@ if (!self.claude) {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask1 = e; const x = $('#inst'); if (x) self.OBInstall(x); });
   self.OBInstall = x => { if (solo) return; const more = self.OBAccount?.on() ? ' Sign in there to bring your streak.' : ' It starts fresh there, so do this before you start.'; x.innerHTML = ask1 ? '<button id="inb">Put it on my phone<span>›</span></button>' : `<details class="how"><summary>Put it on my phone<span>›</span></summary><p>${ios ? 'In Safari, tap the Share button, then “Add to Home Screen.”' + more : 'Open your browser menu and tap “Install app” or “Add to Home screen.”'}</p></details>`; const b = x.querySelector('#inb'); if (b) b.onclick = async () => { ask1.prompt(); await ask1.userChoice; ask1 = null; self.OBInstall(x); }; };
 }
-const boot = d => { if (d?.ui) ui = { ...ui, ...d.ui }; settle(); route(); };
+/* The opening screen stays until the app and its font are ready. The first open of a visit lasts at least a second, so it doesn't just flash by. A tap skips it. */
+function opened() {
+  const L = $('#load'); if (!L) return; let gone = 0, seenIt = false; try { seenIt = !!sessionStorage.getItem('ob-open'); sessionStorage.setItem('ob-open', '1'); } catch {}
+  const wait = ms => new Promise(ok => setTimeout(ok, ms)), font = Promise.race([Promise.all(['900 40px Slab', '400 18px Archivo'].map(f => document.fonts?.load(f))).catch(() => 0), wait(2500)]);
+  const end = async () => { if (gone++) return; L.classList.add('go'); if (calm || seenIt && performance.now() < 900) return L.remove(); if (!seenIt) await wait(230); const a = L.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 460, easing: INOUT, fill: 'forwards' }); L.style.pointerEvents = 'none'; a.onfinish = () => L.remove(); };
+  L.onclick = end; font.then(() => wait(seenIt || calm ? 0 : Math.max(0, 1000 - performance.now()))).then(end);
+}
+const boot = d => { if (d?.ui) ui = { ...ui, ...d.ui }; settle(); route(); opened(); };
 self.claude?.hot?.snapshot?.(() => ({ ui }));
 self.claude?.hot?.ready ? self.claude.hot.ready(boot) : boot(self.claude?.hot?.data);
 }

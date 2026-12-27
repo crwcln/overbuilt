@@ -12,13 +12,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Overbuilt">
 <meta name="claude:search" content="Overbuilt is a simple workout app in lime green and black with a tough horned beetle named Torque. You pick a goal, show how strong you are in five moves with Torque doing them beside you, then follow a path of short workouts. It has streaks, levels, prizes, monsters to beat, one-minute games, calendar reminders, an AI coach and an AI video check. Also known as a fitness app, home workout plan or habit streak app.">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* One file, two voices: Archivo for reading, and Slab, the same font locked to its tightest width, for anything loud. */
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Slab;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62%;font-display:swap}
 :root{color-scheme:light;--lime:#B9F20D;--black:#0C0E09;--chalk:#F5F7EC;--red:#FF4A1C;--gold:#FFC629;--out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1);--drawer:cubic-bezier(.32,.72,0,1)}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;overflow-x:clip}svg{max-width:100%}main,section{max-width:100%;overflow-x:clip}
+html{background:#0C0E09;-webkit-text-size-adjust:100%;overflow-x:clip}svg{max-width:100%}main,section{max-width:100%;overflow-x:clip}
 body{margin:0;background:var(--black);color:var(--black);font:18px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.disp{font-family:Slab,Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;margin:0;text-wrap:balance}
 h1,h2{font-size:clamp(44px,6.4vw,80px)}h3{font-size:28px;line-height:.96}p{margin:0;max-width:56ch;text-wrap:pretty}
@@ -40,6 +41,17 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;ba
 </style>
 </head>
 <body>
+<style>
+/* Opening screen. Plain HTML and CSS, so it shows before any script has loaded. app.js takes it away when the app is ready. */
+@property --f{syntax:"<number>";inherits:true;initial-value:0}
+#load{position:fixed;inset:0;z-index:50;background:#0C0E09;color:#F5F7EC;display:grid;place-content:center;justify-items:center;gap:clamp(20px,5vh,48px);overflow:hidden}
+#load svg{width:clamp(150px,46vw,260px);overflow:visible}#load .ey{transform-origin:200px 182px;animation:wake .3s .12s cubic-bezier(.23,1,.32,1) both,blink 3.4s 1.6s infinite}#load .pu{animation:glance 3.4s 1.6s cubic-bezier(.77,0,.175,1) infinite}
+#load b{font:900 min(22vw,260px)/.8 Slab,Impact,sans-serif;padding:.05em .04em 0;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(to top,#B9F20D calc(var(--f)*100%),#23271B 0);-webkit-background-clip:text;background-clip:text;--f:.9;animation:fill 7s cubic-bezier(.1,.75,.2,1) both;transition:--f .16s linear}#load.go b{animation:none;--f:1}
+#load p{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));font-weight:700;opacity:0;animation:late .3s 6s forwards}
+@keyframes wake{from{transform:scaleY(.02)}}@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.04)}}@keyframes glance{0%,30%,100%{transform:none}38%,60%{transform:translateX(-7px)}68%,88%{transform:translateX(7px)}}@keyframes fill{from{--f:0}}@keyframes late{to{opacity:1}}
+</style>
+<div id="load" role="status" aria-label="Loading Overbuilt"><svg viewBox="140 154 120 52" aria-hidden="true"><g class="ey"><path d="M191 179L143 158Q140 184 154 196Q172 205 185 193Q191 187 191 179Z" fill="#F5F7EC"/><ellipse class="pu" cx="171" cy="182" rx="9.5" ry="10.5" fill="#0C0E09"/><path d="M209 179L257 158Q260 184 246 196Q228 205 215 193Q209 187 209 179Z" fill="#F5F7EC"/><ellipse class="pu" cx="229" cy="182" rx="9.5" ry="10.5" fill="#0C0E09"/></g></svg><b aria-hidden="true">OVERBUILT</b><p>Slow internet. Hang on.</p></div>
+<noscript><style>#load{display:none}</style><p style="color:#F5F7EC;padding:24px">Overbuilt needs JavaScript. Turn it on in your browser settings.</p></noscript>
 <style>
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(20px,calc((100vw - 1120px)/2));height:60px}
 .mark{font:900 30px/1 Slab,Impact,sans-serif;text-decoration:none;min-height:44px;display:flex;align-items:center}
