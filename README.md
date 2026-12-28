@@ -79,4 +79,4 @@ Overbuilt gives general fitness tips, not medical advice. The star ratings are i
 
 ## License
 
-No license has been chosen for the code yet, so all rights are reserved. Other people's work in here keeps its own license, in `licenses/`: the font Archivo (SIL Open Font License), and TensorFlow.js, the MoveNet model and the Firebase SDK (Apache License 2.0).
+No license has been chosen for the code yet, so all rights are reserved. Other people's work in here keeps its own license, in `licenses/`: the font Saira (SIL Open Font License), and TensorFlow.js, the MoveNet model and the Firebase SDK (Apache License 2.0).
